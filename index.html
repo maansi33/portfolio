@@ -455,13 +455,16 @@
       top: 110px;
       z-index: 999999;
       width: 220px;
-      background: rgba(255,255,255,0.92);
-      border: 1px solid rgba(0,0,0,0.18);
+      background: rgba(255,255,255,0.95);
+      border: 2px solid rgba(58,120,255,0.6);
       border-radius: 14px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
       backdrop-filter: blur(10px);
       padding: 10px;
       font-family: "IBM Plex Mono", monospace;
+      pointer-events: auto;
+      display: block;
+      visibility: visible;
     }
     #messageBox h3 {
       margin: 0 0 8px 0;
@@ -474,9 +477,9 @@
     #messageInput {
       width: 100%;
       padding: 6px;
-      border: 1px solid rgba(0,0,0,0.14);
+      border: 1px solid rgba(58,120,255,0.3);
       border-radius: 6px;
-      background: rgba(255,255,255,0.85);
+      background: rgba(255,255,255,0.9);
       font-family: "IBM Plex Mono", monospace;
       font-size: 11px;
       color: rgba(0,0,0,0.70);
@@ -484,6 +487,7 @@
       margin-bottom: 6px;
       box-sizing: border-box;
       height: 60px;
+      pointer-events: auto;
     }
     #messageInput::placeholder {
       color: rgba(0,0,0,0.40);
@@ -495,20 +499,21 @@
     }
     #sendBtn {
       width: 100%;
-      padding: 6px 10px;
-      background: rgba(58,120,255,0.85);
-      border: 1px solid rgba(58,120,255,0.6);
+      padding: 8px 10px;
+      background: rgba(58,120,255,0.95);
+      border: 1px solid rgba(58,120,255,0.8);
       border-radius: 6px;
       color: white;
       font-family: "IBM Plex Mono", monospace;
-      font-size: 10px;
-      font-weight: 500;
+      font-size: 11px;
+      font-weight: 600;
       cursor: pointer;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       transition: all 0.2s ease;
       margin-bottom: 8px;
       box-sizing: border-box;
+      pointer-events: auto;
     }
     #sendBtn:hover {
       background: rgba(58,120,255,0.95);

@@ -449,22 +449,85 @@
   object-fit: contain;
 }
 
-    #doorbellBtn{
+    #messageBox {
       position: fixed;
       right: 20px;
       top: 110px;
       z-index: 999999;
-      padding: 10px 14px;
-      border-radius: 16px;
+      width: 280px;
+      background: rgba(255,255,255,0.92);
       border: 1px solid rgba(0,0,0,0.18);
-      background: rgba(255,255,255,0.9);
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.12);
       backdrop-filter: blur(10px);
-      cursor: pointer;
+      padding: 12px;
+      font-family: "IBM Plex Mono", monospace;
+    }
+    #messageBox h3 {
+      margin: 0 0 10px 0;
       font-size: 14px;
-      display:flex;
-      align-items:center;
-      gap:8px;
-      font-weight:500;
+      font-family: "VT323", monospace;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.70);
+    }
+    #messageInput {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid rgba(0,0,0,0.14);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.85);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      color: rgba(0,0,0,0.70);
+      resize: none;
+      margin-bottom: 8px;
+      box-sizing: border-box;
+    }
+    #messageInput::placeholder {
+      color: rgba(0,0,0,0.40);
+    }
+    #messageInput:focus {
+      outline: none;
+      border-color: rgba(58,120,255,0.5);
+      background: rgba(255,255,255,0.95);
+    }
+    #sendBtn {
+      width: 100%;
+      padding: 8px 12px;
+      background: rgba(58,120,255,0.85);
+      border: 1px solid rgba(58,120,255,0.6);
+      border-radius: 8px;
+      color: white;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+    #sendBtn:hover {
+      background: rgba(58,120,255,0.95);
+    }
+    #messagesList {
+      max-height: 200px;
+      overflow-y: auto;
+      border-top: 1px solid rgba(0,0,0,0.10);
+      padding-top: 8px;
+    }
+    .message-item {
+      font-size: 11px;
+      line-height: 1.4;
+      color: rgba(0,0,0,0.65);
+      padding: 8px;
+      margin-bottom: 6px;
+      background: rgba(58,120,255,0.08);
+      border-radius: 6px;
+      border-left: 2px solid rgba(58,120,255,0.4);
+      word-wrap: break-word;
     }
 
 </style>
@@ -1806,58 +1869,53 @@ if(doorElRef) doorElRef.classList.remove("open");
     cssRenderer.render(scene, camera);
   }
 
-  // Doorbell counter
-  (async () => {
-    const btn = document.getElementById("doorbellBtn");
-    const countEl = document.getElementById("bellCount");
-    if (!btn || !countEl) {
-      console.warn("Doorbell elements not found");
-      return;
+  // Message box
+  (function () {
+    const input = document.getElementById("messageInput");
+    const btn = document.getElementById("sendBtn");
+    const list = document.getElementById("messagesList");
+    if (!input || !btn || !list) return;
+
+    function loadMessages() {
+      const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
+      list.innerHTML = "";
+      msgs.forEach(msg => {
+        const div = document.createElement("div");
+        div.className = "message-item";
+        div.textContent = msg;
+        list.appendChild(div);
+      });
+      list.scrollTop = list.scrollHeight;
     }
 
-    let useLocalFallback = false;
-    let localCount = parseInt(localStorage.getItem("doorbellCount") || "0", 10);
-
-    async function refresh() {
-      try {
-        const r = await fetch("/.netlify/functions/bell?mode=get", { cache: "no-store" });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const j = await r.json();
-        countEl.textContent = j.count;
-        useLocalFallback = false;
-        localCount = j.count;
-        localStorage.setItem("doorbellCount", String(localCount));
-      } catch (err) {
-        console.warn("Doorbell API unavailable, using local storage:", err.message);
-        useLocalFallback = true;
-        countEl.textContent = String(localCount);
-      }
+    function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+      
+      const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
+      msgs.push(text);
+      localStorage.setItem("portfolio_messages", JSON.stringify(msgs));
+      input.value = "";
+      loadMessages();
     }
 
-    await refresh();
-
-    btn.addEventListener("click", async () => {
-      try {
-        const r = await fetch("/.netlify/functions/bell?mode=inc", { cache: "no-store" });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const j = await r.json();
-        countEl.textContent = j.count;
-        useLocalFallback = false;
-        localCount = j.count;
-        localStorage.setItem("doorbellCount", String(localCount));
-      } catch (err) {
-        console.warn("Doorbell API error, using local increment:", err.message);
-        localCount++;
-        countEl.textContent = String(localCount);
-        localStorage.setItem("doorbellCount", String(localCount));
+    loadMessages();
+    btn.addEventListener("click", sendMessage);
+    input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
       }
     });
   })();
 </script>
 
-<button id="doorbellBtn" aria-label="Doorbell counter" title="Ring the bell">
-  🔔 <span id="bellCount">—</span>
-</button>
+<div id="messageBox">
+  <h3>Message Board</h3>
+  <textarea id="messageInput" placeholder="Leave a message..." rows="3"></textarea>
+  <button id="sendBtn">Send</button>
+  <div id="messagesList"></div>
+</div>
 
 </body>
 </html>

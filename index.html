@@ -449,6 +449,24 @@
   object-fit: contain;
 }
 
+    #doorbellBtn{
+      position: fixed;
+      right: 20px;
+      top: 110px;
+      z-index: 999999;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,0.18);
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      font-size: 14px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:500;
+    }
+
 </style>
 
 <style>
@@ -1787,6 +1805,32 @@ if(doorElRef) doorElRef.classList.remove("open");
     renderer.render(scene, camera);
     cssRenderer.render(scene, camera);
   }
+
+  // Doorbell counter
+  (async () => {
+    const btn = document.getElementById("doorbellBtn");
+    const countEl = document.getElementById("bellCount");
+    if (!btn || !countEl) return;
+
+    async function refresh() {
+      const r = await fetch("/.netlify/functions/bell?mode=get", { cache: "no-store" });
+      const j = await r.json();
+      countEl.textContent = j.count;
+    }
+
+    await refresh();
+
+    btn.addEventListener("click", async () => {
+      const r = await fetch("/.netlify/functions/bell?mode=inc", { cache: "no-store" });
+      const j = await r.json();
+      countEl.textContent = j.count;
+    });
+  })();
 </script>
+
+<button id="doorbellBtn" aria-label="Doorbell counter" title="Ring the bell">
+  🔔 <span id="bellCount">—</span>
+</button>
+
 </body>
 </html>

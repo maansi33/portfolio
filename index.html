@@ -1877,7 +1877,26 @@ if(doorElRef) doorElRef.classList.remove("open");
     const list = document.getElementById("messagesList");
     if (!input || !btn || !list) return;
 
-    function loadMessages() {
+    async function loadMessages() {
+      try {
+        const r = await fetch("/.netlify/functions/messages?action=list", { cache: "no-store" });
+        const data = await r.json();
+        const msgs = data.messages || [];
+        list.innerHTML = "";
+        msgs.forEach(msg => {
+          const div = document.createElement("div");
+          div.className = "message-item";
+          div.textContent = msg.text;
+          list.appendChild(div);
+        });
+        list.scrollTop = list.scrollHeight;
+      } catch (err) {
+        console.warn("Messages API unavailable, using localStorage", err);
+        loadMessagesLocal();
+      }
+    }
+
+    function loadMessagesLocal() {
       const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
       list.innerHTML = "";
       msgs.forEach(msg => {
@@ -1889,15 +1908,30 @@ if(doorElRef) doorElRef.classList.remove("open");
       list.scrollTop = list.scrollHeight;
     }
 
-    function sendMessage() {
+    async function sendMessage() {
       const text = input.value.trim();
       if (!text) return;
       
-      const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
-      msgs.push(text);
-      localStorage.setItem("portfolio_messages", JSON.stringify(msgs));
-      input.value = "";
-      loadMessages();
+      try {
+        const r = await fetch("/.netlify/functions/messages?action=add", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ message: text })
+        });
+        if (r.ok) {
+          input.value = "";
+          input.focus();
+          await loadMessages();
+        }
+      } catch (err) {
+        console.warn("API error, saving locally", err);
+        const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
+        msgs.push(text);
+        localStorage.setItem("portfolio_messages", JSON.stringify(msgs));
+        input.value = "";
+        input.focus();
+        loadMessagesLocal();
+      }
     }
 
     loadMessages();

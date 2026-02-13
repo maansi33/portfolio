@@ -1810,20 +1810,47 @@ if(doorElRef) doorElRef.classList.remove("open");
   (async () => {
     const btn = document.getElementById("doorbellBtn");
     const countEl = document.getElementById("bellCount");
-    if (!btn || !countEl) return;
+    if (!btn || !countEl) {
+      console.warn("Doorbell elements not found");
+      return;
+    }
+
+    let useLocalFallback = false;
+    let localCount = parseInt(localStorage.getItem("doorbellCount") || "0", 10);
 
     async function refresh() {
-      const r = await fetch("/.netlify/functions/bell?mode=get", { cache: "no-store" });
-      const j = await r.json();
-      countEl.textContent = j.count;
+      try {
+        const r = await fetch("/.netlify/functions/bell?mode=get", { cache: "no-store" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const j = await r.json();
+        countEl.textContent = j.count;
+        useLocalFallback = false;
+        localCount = j.count;
+        localStorage.setItem("doorbellCount", String(localCount));
+      } catch (err) {
+        console.warn("Doorbell API unavailable, using local storage:", err.message);
+        useLocalFallback = true;
+        countEl.textContent = String(localCount);
+      }
     }
 
     await refresh();
 
     btn.addEventListener("click", async () => {
-      const r = await fetch("/.netlify/functions/bell?mode=inc", { cache: "no-store" });
-      const j = await r.json();
-      countEl.textContent = j.count;
+      try {
+        const r = await fetch("/.netlify/functions/bell?mode=inc", { cache: "no-store" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const j = await r.json();
+        countEl.textContent = j.count;
+        useLocalFallback = false;
+        localCount = j.count;
+        localStorage.setItem("doorbellCount", String(localCount));
+      } catch (err) {
+        console.warn("Doorbell API error, using local increment:", err.message);
+        localCount++;
+        countEl.textContent = String(localCount);
+        localStorage.setItem("doorbellCount", String(localCount));
+      }
     });
   })();
 </script>

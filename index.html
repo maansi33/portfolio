@@ -1880,56 +1880,79 @@ if(doorElRef) doorElRef.classList.remove("open");
     const input = document.getElementById("messageInput");
     const btn = document.getElementById("sendBtn");
     const list = document.getElementById("messagesList");
+
     if (!input || !btn || !list) return;
 
-    function loadMessages() {
-      const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
+    function renderMessages(messages) {
       list.innerHTML = "";
-      if (msgs.length === 0) {
-        list.innerHTML = "<div style='color:rgba(0,0,0,0.4);font-size:10px;padding:6px;'>No messages yet</div>";
+
+      if (!messages.length) {
+        list.innerHTML =
+          "<div style='color:rgba(0,0,0,0.4);font-size:10px;padding:6px;'>No messages yet</div>";
         return;
       }
-      msgs.forEach(msg => {
+
+      messages.forEach(msg => {
         const div = document.createElement("div");
         div.className = "message-item";
-        div.textContent = msg;
+        div.textContent = msg.text;
         list.appendChild(div);
       });
+
       list.scrollTop = list.scrollHeight;
     }
 
-    function sendMessage() {
-      const text = input.value.trim();
-      if (!text) return;
-      
-      // Clear input immediately
-      input.value = "";
-      input.focus();
-      
-      // Save to localStorage
-      const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
-      msgs.push(text);
-      localStorage.setItem("portfolio_messages", JSON.stringify(msgs));
-      
-      // Reload display
-      loadMessages();
-      
-      // Also try to sync to server (optional, won't block)
-      fetch("/.netlify/functions/messages?action=add", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ message: text })
-      }).catch(err => console.log("Server sync skipped", err));
+    async function loadMessages() {
+      try {
+        const res = await fetch("/.netlify/functions/messages");
+        const data = await res.json();
+        renderMessages(data);
+      } catch (err) {
+        console.log("Loading local messages only");
+        const local = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
+        renderMessages(local);
+      }
     }
 
-    loadMessages();
+    async function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      input.focus();
+
+      const messageObj = {
+        text,
+        date: new Date().toISOString()
+      };
+
+      try {
+        await fetch("/.netlify/functions/messages", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(messageObj)
+        });
+
+        loadMessages();
+      } catch (err) {
+        // fallback to localStorage if server fails
+        const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
+        msgs.push(messageObj);
+        localStorage.setItem("portfolio_messages", JSON.stringify(msgs));
+        renderMessages(msgs);
+      }
+    }
+
     btn.addEventListener("click", sendMessage);
-    input.addEventListener("keypress", (e) => {
+
+    input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
       }
     });
+
+    loadMessages();
   })();
 </script>
 

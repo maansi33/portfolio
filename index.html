@@ -518,6 +518,11 @@
     #sendBtn:hover {
       background: rgba(58,120,255,0.95);
     }
+    #feedback {
+      font-size: 12px;
+      margin: 5px 0;
+      color: green;
+    }
     #messagesList {
       max-height: 120px;
       overflow-y: auto;
@@ -1880,6 +1885,7 @@ if(doorElRef) doorElRef.classList.remove("open");
     const input = document.getElementById("messageInput");
     const btn = document.getElementById("sendBtn");
     const list = document.getElementById("messagesList");
+    const feedback = document.getElementById("feedback");
 
     if (!input || !btn || !list) return;
 
@@ -1918,7 +1924,6 @@ if(doorElRef) doorElRef.classList.remove("open");
       const text = input.value.trim();
       if (!text) return;
 
-      input.value = "";
       input.focus();
 
       const messageObj = {
@@ -1927,19 +1932,26 @@ if(doorElRef) doorElRef.classList.remove("open");
       };
 
       try {
-        await fetch("/.netlify/functions/messages", {
+        const response = await fetch("/.netlify/functions/messages", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(messageObj)
         });
-
+        const data = await response.json();
+        feedback.innerText = data.message || "Message sent!";
+        feedback.style.color = "green";
+        input.value = "";
         loadMessages();
+        setTimeout(() => feedback.innerText = "", 3000);
       } catch (err) {
         // fallback to localStorage if server fails
         const msgs = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
         msgs.push(messageObj);
         localStorage.setItem("portfolio_messages", JSON.stringify(msgs));
         renderMessages(msgs);
+        feedback.innerText = "Failed to send message, saved locally.";
+        feedback.style.color = "red";
+        setTimeout(() => feedback.innerText = "", 5000);
       }
     }
 
@@ -1960,6 +1972,7 @@ if(doorElRef) doorElRef.classList.remove("open");
   <h3>Message Board</h3>
   <textarea id="messageInput" placeholder="Leave a message..." rows="3"></textarea>
   <button id="sendBtn">Send</button>
+  <div id="feedback"></div>
   <div id="messagesList"></div>
 </div>
 

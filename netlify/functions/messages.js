@@ -1,35 +1,57 @@
-import { createClient } from "@supabase/supabase-js";
+const { createClient } = require("@supabase/supabase-js");
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_KEY
 );
 
-export async function handler(event) {
-  if (event.httpMethod === "GET") {
-    const { data } = await supabase
-      .from("messages")
-      .select("*")
-      .order("created_at", { ascending: true });
+exports.handler = async (event) => {
+  try {
+    // GET: return all messages
+    if (event.httpMethod === "GET") {
+      const { data, error } = await supabase
+        .from("messages")
+        .select("id,text,created_at")
+        .order("created_at", { ascending: true });
 
+      if (error) throw error;
+
+      return {
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(data || []),
+      };
+    }
+
+    // POST: add a message
+    if (event.httpMethod === "POST") {
+      const body = JSON.parse(event.body || "{}");
+      const text = (body.text || "").trim();
+
+      if (!text) {
+        return {
+          statusCode: 400,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ error: "Message text is required" }),
+        };
+      }
+
+      const { error } = await supabase.from("messages").insert([{ text }]);
+      if (error) throw error;
+
+      return {
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ success: true }),
+      };
+    }
+
+    return { statusCode: 405, body: "Method Not Allowed" };
+  } catch (err) {
     return {
-      statusCode: 200,
-      body: JSON.stringify(data || [])
+      statusCode: 500,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ error: String(err.message || err) }),
     };
   }
-
-  if (event.httpMethod === "POST") {
-    const body = JSON.parse(event.body);
-
-    await supabase.from("messages").insert([
-      { text: body.text }
-    ]);
-
-    return {
-      statusCode: 200,
-      body: JSON.stringify({ success: true })
-    };
-  }
-
-  return { statusCode: 405 };
-}
+};

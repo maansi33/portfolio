@@ -2,6 +2,25 @@
   "name": "maansi-portfolio",
   "private": true,
   "dependencies": {
-    "@netlify/blobs": "^8.0.0"
-  }
+    "@netlify/blobs": "^8.0.0",
+    "@supabase/supabase-js": "^2.95.3"
+  },
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maansi33/portfolio.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/maansi33/portfolio/issues"
+  },
+  "homepage": "https://github.com/maansi33/portfolio#readme"
 }

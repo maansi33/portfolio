@@ -898,6 +898,22 @@
     `);
 
     const now = mkWin("NOW.txt", `
+<!-- NOW_LEFT_START -->
+<div class="sec-label">INTRODUCTION</div>
+<h1>Hi, I'm Maansi.</h1>
+<p>I'm a Computing Science student who treats technology as a visual and expressive medium. My work sits at the intersection of software engineering, UI/UX design, and creative coding.</p>
+<div style='margin-top:10px;'>
+<span class='pill'>SOFTWARE ENGINEERING</span>
+<span class='pill'>UI / UX</span>
+<span class='pill'>CREATIVE CODING</span>
+<span class='pill'>HUMAN-CENTERED DESIGN</span>
+</div>
+<p style='margin-top:16px;'>I enjoy building systems that feel intentional and human — from backend services and APIs to playful interfaces and visual experiments. This portfolio is structured as a set of rooms, each representing a different facet of my work.</p>
+<p style='margin-top:16px;'>→ Enter the next room to explore projects.</p>
+<!-- NOW_LEFT_END -->`);
+
+    // Panel beside the door — placed on the south wall to the LEFT of the door
+    const besideDoor = mkWin("NOW.txt", `
       <div class="sec-label">Currently</div>
       <h2 style="margin-top:6px;">What I'm Growing Into</h2>
       <p style="margin-top:12px;">Getting stronger at <strong>UI / UX design</strong> and learning to think visually, not just functionally.</p>
@@ -909,38 +925,8 @@
       </div>
       <hr class="soft">
       <p class="muted" style="font-size:12px;">Outside of work: music, films, books, art, and cats.</p>
-    `);
-
-    // Panel beside the door — placed on the south wall to the LEFT of the door
-    const values = windowPanel("ABOUT.me", `
-<div class="muted" style="letter-spacing:0.3em; text-transform:uppercase; font-size:12px;">
-Introduction
-</div>
-
-<h1 style="margin-top:8px;">Hi, I'm Maansi.</h1>
-
-<p style="margin-top:10px; font-size:15px; line-height:1.8;">
-I'm a Computing Science student who treats technology as a visual and expressive medium.
-My work sits at the intersection of software engineering, UI/UX design, and creative coding.
-</p>
-
-<div style="margin-top:14px;">
-  <span class="pill">software engineering</span>
-  <span class="pill">ui / ux</span>
-  <span class="pill">creative coding</span>
-  <span class="pill">human-centered design</span>
-</div>
-
-<p style="margin-top:14px; font-size:14px; line-height:1.7;">
-I enjoy building systems that feel intentional and human — from backend services and APIs
-to playful interfaces and visual experiments. This portfolio is structured as a set of rooms,
-each representing a different facet of my work.
-</p>
-
-<p class="muted" style="margin-top:16px;">
-→ Enter the next room to explore projects.
-`);
-
+    `, "small");
+ besideDoor.id = "panel-now-side";
 
     addPanel(room1, new THREE.Vector3(0, 0, ROOM.depth/2 - 6), Math.PI, intro);
     addPanel(room1, new THREE.Vector3(ROOM.size/2 - 6, 0, 0), -Math.PI/2, skills);
